@@ -1503,9 +1503,10 @@
   document.addEventListener("DOMContentLoaded", function () {
     var note = document.createElement("div");
     note.textContent = "📱 حالت مینی‌اپ: لینک رو بزن، دانلود از طریق ربات انجام و فایل توی چت ربات ارسال می‌شه.";
-    note.style.cssText = "margin:10px;padding:10px 14px;border-radius:12px;font-size:13px;" +
+    note.style.cssText = "margin:0 0 12px;padding:10px 14px;border-radius:12px;font-size:13px;" +
       "background:rgba(80,140,255,.14);text-align:center;line-height:1.9";
-    document.body.prepend(note);
+    var card = document.querySelector('main.card');
+    if (card) card.insertBefore(note, card.children[1] || null);
   });
 })();
 </script>
