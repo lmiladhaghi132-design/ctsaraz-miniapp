@@ -1466,11 +1466,14 @@
 <body>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
-/* حالت مینی‌اپ (GitHub Pages): بک‌اندی نیست؛ دانلود از طریق ربات انجام می‌شود.
+/* حالت مینی‌اپ (GitHub Pages): APIها از تونل روی سیستم Muse میان؛
+   کلید دسترسی از fragment آدرس دکمه‌ی ربات خوانده می‌شود و در ریپو نیست.
    روی localhost این شیم خاموش است تا نسخه‌ی Termux مثل قبل کار کند. */
 (function () {
   var host = location.hostname;
   if (host === "localhost" || host === "127.0.0.1" || host === "") return;
+  var API = "https://8a7acd36e1a81e.app.lhr.life";
+  var KEY = (location.hash.match(/k=([^&]+)/) || [])[1] || "";
   var tg = window.Telegram && window.Telegram.WebApp;
   if (tg) { tg.ready(); tg.expand(); }
   var origFetch = window.fetch.bind(window);
@@ -1480,29 +1483,42 @@
   }
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
-    if (url.indexOf("/api/") !== 0) return origFetch(input, init);
-    var body = {};
-    try { body = JSON.parse((init && init.body) || "{}"); } catch (e) {}
-    if (url === "/api/features")
-      return json({ music: false, music_reason: "توی مینی‌اپ فعال نیست؛ ویس رو برای ربات بفرست",
-                    similar: false, similar_reason: "توی مینی‌اپ فعال نیست" });
-    if (url === "/api/formats")
-      return json({ title: body.url || "", supports_quality_list: false });
-    if (url === "/api/download") {
-      if (tg && tg.sendData) {
+    if (url.indexOf("/api/") !== 0 && url.indexOf("/files/") !== 0)
+      return origFetch(input, init);
+    init = init || {};
+    var headers = new Headers(init.headers || {});
+    if (KEY) headers.set("X-Miniapp-Key", KEY);
+    init.headers = headers;
+    return origFetch(API + url, init).catch(function (err) {
+      /* تونل خواب بود: دانلود از طریق ربات */
+      if (url === "/api/download" && tg && tg.sendData) {
+        var body = {};
+        try { body = JSON.parse(init.body || "{}"); } catch (e) {}
         tg.sendData(JSON.stringify({ action: "download", url: body.url || "",
                                      audio_only: !!body.audio_only }));
         return json({ job_id: "bot" });
       }
-      return json({ error: "این صفحه رو از دکمه‌ی «مینی‌اپ» داخل ربات @ctsarazbot باز کن تا دانلود انجام بشه." });
-    }
-    if (url === "/api/downloads" && (!init || !init.method || init.method === "GET"))
-      return json([]);
-    return json({ error: "این بخش توی نسخه‌ی مینی‌اپ فعال نیست." });
+      throw err;
+    });
   };
+  /* عکس/صدا/فایل با src نسبی: به تونل + کلید بازنویسی شود */
+  function fixSrc(el) {
+    var v = el.getAttribute && el.getAttribute("src");
+    if (v && (v.indexOf("/api/") === 0 || v.indexOf("/files/") === 0))
+      el.setAttribute("src", API + v + (v.indexOf("?") >= 0 ? "&" : "?") + "k=" + KEY);
+  }
+  new MutationObserver(function (muts) {
+    muts.forEach(function (m) {
+      if (m.type === "attributes") fixSrc(m.target);
+      m.addedNodes.forEach(function (n) {
+        if (n.nodeType === 1) { fixSrc(n); n.querySelectorAll && n.querySelectorAll("[src]").forEach(fixSrc); }
+      });
+    });
+  }).observe(document.documentElement,
+    { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
   document.addEventListener("DOMContentLoaded", function () {
     var note = document.createElement("div");
-    note.textContent = "📱 حالت مینی‌اپ: لینک رو بزن، دانلود از طریق ربات انجام و فایل توی چت ربات ارسال می‌شه.";
+    note.textContent = "📱 حالت مینی‌اپ: همه‌ی بخش‌ها فعالن؛ دانلود و پخش از سرور Muse انجام می‌شه.";
     note.style.cssText = "margin:0 0 12px;padding:10px 14px;border-radius:12px;font-size:13px;" +
       "background:rgba(80,140,255,.14);text-align:center;line-height:1.9";
     var card = document.querySelector('main.card');
