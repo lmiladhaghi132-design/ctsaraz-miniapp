@@ -1472,9 +1472,9 @@
 (function () {
   var host = location.hostname;
   if (host === "localhost" || host === "127.0.0.1" || host === "") return;
-  var API = "https://af1eecf57f266e.app.lhr.life";
-  var KEY = (location.hash.match(/k=([^&]+)/) || [])[1] || "";
+  var API = "https://mobiledl-production.up.railway.app";
   var tg = window.Telegram && window.Telegram.WebApp;
+  var INIT = (tg && tg.initData) || "";
   if (tg) { tg.ready(); tg.expand(); }
   var origFetch = window.fetch.bind(window);
   function json(obj) {
@@ -1487,7 +1487,7 @@
       return origFetch(input, init);
     init = init || {};
     var headers = new Headers(init.headers || {});
-    if (KEY) headers.set("X-Miniapp-Key", KEY);
+    if (INIT) headers.set("X-Telegram-Init-Data", INIT);
     init.headers = headers;
     return origFetch(API + url, init).catch(function (err) {
       /* تونل خواب بود: دانلود از طریق ربات */
@@ -1505,7 +1505,8 @@
   function fixSrc(el) {
     var v = el.getAttribute && el.getAttribute("src");
     if (v && (v.indexOf("/api/") === 0 || v.indexOf("/files/") === 0))
-      el.setAttribute("src", API + v + (v.indexOf("?") >= 0 ? "&" : "?") + "k=" + KEY);
+      el.setAttribute("src", API + v + (v.indexOf("?") >= 0 ? "&" : "?") +
+        "tg=" + encodeURIComponent(INIT));
   }
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
@@ -1518,7 +1519,7 @@
     { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
   document.addEventListener("DOMContentLoaded", function () {
     var note = document.createElement("div");
-    note.textContent = "📱 حالت مینی‌اپ: همه‌ی بخش‌ها فعالن؛ دانلود و پخش از سرور Muse انجام می‌شه.";
+    note.textContent = "📱 حالت مینی‌اپ: همه‌ی بخش‌ها فعالن؛ دانلود و پخش از سرور Railway انجام می‌شه.";
     note.style.cssText = "margin:0 0 12px;padding:10px 14px;border-radius:12px;font-size:13px;" +
       "background:rgba(80,140,255,.14);text-align:center;line-height:1.9";
     var card = document.querySelector('main.card');
