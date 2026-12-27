@@ -1545,8 +1545,7 @@
     LOGS.push(t + "  " + msg);
     if (LOGS.length > 300) LOGS.shift();
     var pre = document.getElementById("miniapp-log-pre");
-    if (pre) { pre.textContent = LOGS.join("
-"); pre.scrollTop = pre.scrollHeight; }
+    if (pre) { pre.textContent = LOGS.join(String.fromCharCode(10)); pre.scrollTop = pre.scrollHeight; }
   }
   ["log", "warn", "error"].forEach(function (lvl) {
     var orig = console[lvl].bind(console);
@@ -1599,8 +1598,7 @@
     btn.onclick = function () {
       pop.style.display = "flex";
       var pre = document.getElementById("miniapp-log-pre");
-      pre.textContent = LOGS.join("
-") || "(خالی)";
+      pre.textContent = LOGS.join(String.fromCharCode(10)) || "(خالی)";
       pre.scrollTop = pre.scrollHeight;
     };
     pop.onclick = function (e) { if (e.target === pop) pop.style.display = "none"; };
@@ -1610,8 +1608,7 @@
       document.getElementById("miniapp-log-pre").textContent = "(خالی)";
     };
     document.getElementById("miniapp-log-copy").onclick = function () {
-      if (navigator.clipboard) navigator.clipboard.writeText(LOGS.join("
-"));
+      if (navigator.clipboard) navigator.clipboard.writeText(LOGS.join(String.fromCharCode(10)));
       this.textContent = "کپی شد ✓";
       var b = this; setTimeout(function () { b.textContent = "کپی"; }, 1500);
     };
