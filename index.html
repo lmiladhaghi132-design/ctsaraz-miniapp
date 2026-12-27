@@ -345,12 +345,12 @@
   button.rs-chip:focus-visible { box-shadow: 0 0 0 3px rgba(109,94,252,.45); }
   .ch-country { position: relative; margin-bottom: 8px; }
   .ch-country select { width: 100%; min-height: 44px; padding: 8px 14px 8px 38px; appearance: none;
-    -webkit-appearance: none; font: 700 13.5px inherit; color: var(--text); cursor: pointer;
+    -webkit-appearance: none; font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--text); cursor: pointer;
     background: var(--soft); border: 1px solid var(--card-border); border-radius: 14px;
     transition: background .2s, box-shadow .2s; }
   .ch-country select:hover { background: var(--soft2); }
   .ch-country select:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(109,94,252,.45); }
-  .ch-country select option { background: var(--card); color: var(--text); }
+  .ch-country select option { background: var(--card); color: var(--text); font-family: inherit; }
   .ch-country::after { content: ""; position: absolute; left: 16px; top: 50%; width: 8px; height: 8px;
     border-left: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
     transform: translateY(-70%) rotate(-45deg); pointer-events: none; }
@@ -1746,7 +1746,7 @@
   <section class="rs" aria-label="رادیوی هوشمند">
     <div class="rs-stage" id="rsStage">
 
-      <article class="rs-card rs-c1" id="rsCard0" aria-labelledby="radioTitle">
+      <article class="rs-card rs-c1" id="rsCard0" aria-labelledby="radioTitle" aria-hidden="true" inert>
         <div class="rs-top">
           <span class="rs-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M19 5a10 10 0 0 1 0 14"/><path d="M5 19a10 10 0 0 1 0-14"/></svg></span>
           <span class="rs-count" aria-hidden="true">۱ از ۳</span>
@@ -1767,7 +1767,7 @@
         <button id="radioGo" type="button" disabled><svg style="vertical-align:-3px;margin-left:6px" width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M19 5a10 10 0 0 1 0 14"/><path d="M5 19a10 10 0 0 1 0-14"/></svg> شروع رادیو</button>
       </article>
 
-      <article class="rs-card rs-c3" id="rsCard1" aria-labelledby="rsTitle3" aria-hidden="true" inert>
+      <article class="rs-card rs-c3" id="rsCard1" aria-labelledby="rsTitle3">
         <div class="rs-top">
           <span class="rs-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
           <span class="rs-count" aria-hidden="true">۲ از ۳</span>
@@ -1818,8 +1818,8 @@
 
     </div>
     <div class="rs-dots" role="group" aria-label="انتخاب روش شروع رادیو">
-      <button class="rs-dot" type="button" data-i="0" aria-current="true" aria-label="رادیوی هوشمند با لینک یا جستجو"></button>
-      <button class="rs-dot" type="button" data-i="1" aria-label="رادیو بر اساس تاپ چارت کشورها"></button>
+      <button class="rs-dot" type="button" data-i="0" aria-current="true" aria-label="رادیو بر اساس تاپ چارت کشورها"></button>
+      <button class="rs-dot" type="button" data-i="1" aria-label="رادیوی هوشمند با لینک یا جستجو"></button>
       <button class="rs-dot" type="button" data-i="2" aria-label="تازه‌های خواننده‌هایی که فالو کرده‌ای"></button>
     </div>
     <div class="rs-tip" id="rsTip">برای تعویض روش، کارت را به چپ یا راست بکشید</div>
@@ -4826,7 +4826,7 @@ const Feat = (function () {
 (function () {
   const stage = $("rsStage");
   if (!stage) return;
-  const all = [$("rsCard0"), $("rsCard1"), $("rsCard2")];
+  const all = [$("rsCard1"), $("rsCard0"), $("rsCard2")];   // تاپ چارت اول
   let cards = all.slice(), N = cards.length;      // فقط کارت‌های روشن در پشته می‌چرخند
   const dots = [...document.querySelectorAll(".rs-dot")];
   const tip = $("rsTip");
@@ -5002,7 +5002,7 @@ const Feat = (function () {
   window.addEventListener("resize", () => { W = stage.clientWidth || 340; if (!busyAnim()) render(); });
 
   function applyFeatures() {
-    const keep = cards[fi], on = [Feat.on("radio"), Feat.on("chart") || Feat.on("newrel"), Feat.on("follow")];
+    const keep = cards[fi], on = [Feat.on("chart") || Feat.on("newrel"), Feat.on("radio"), Feat.on("follow")];
     cancelAnimationFrame(raf); raf = 0; p = 0; dir = 1; goal = -1; drag = null;
     cards = all.filter((c, i) => on[i]); N = cards.length;
     all.forEach((c, i) => { c.style.display = on[i] ? "" : "none"; });
