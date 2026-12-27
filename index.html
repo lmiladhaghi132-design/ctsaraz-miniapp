@@ -1545,7 +1545,15 @@
     LOGS.push(t + "  " + msg);
     if (LOGS.length > 300) LOGS.shift();
     var pre = document.getElementById("miniapp-log-pre");
-    if (pre) { pre.textContent = LOGS.join(String.fromCharCode(10)); pre.scrollTop = pre.scrollHeight; }
+    if (pre && LOGS.length) { pre.textContent = LOGS.join(String.fromCharCode(10)); pre.scrollTop = pre.scrollHeight; }
+    if (/error|FAIL|\[promise\]|media-error/.test(msg)) {
+      var badge = document.getElementById("mlog-badge");
+      var pop = document.getElementById("mlog-pop");
+      if (badge && pop && pop.style.display !== "flex") {
+        badge.textContent = (parseInt(badge.textContent || "0", 10) + 1);
+        badge.style.display = "inline-block";
+      }
+    }
   }
   ["log", "warn", "error"].forEach(function (lvl) {
     var orig = console[lvl].bind(console);
@@ -1555,7 +1563,8 @@
     };
   });
   window.addEventListener("error", function (e) {
-    logLine("[window-error] " + (e.message || e.type) +
+    if (!e.message) return;
+    logLine("[window-error] " + e.message +
             (e.filename ? " @ " + e.filename.split("/").pop() + ":" + e.lineno : ""));
   }, true);
   window.addEventListener("unhandledrejection", function (e) {
@@ -1569,44 +1578,76 @@
   logLine("صفحه بارگذاری شد؛ API: " + API);
 
   document.addEventListener("DOMContentLoaded", function () {
+    var style = document.createElement("style");
+    style.textContent =
+      "#mlog-fab{all:unset;box-sizing:border-box;position:fixed;left:14px;bottom:118px;z-index:99998;" +
+      "display:inline-flex;align-items:center;gap:6px;width:auto;padding:9px 15px;border-radius:999px;" +
+      "font:700 13px inherit;color:#fff;cursor:pointer;" +
+      "background:linear-gradient(135deg,rgba(109,94,252,.92),rgba(168,85,247,.92));" +
+      "border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 24px rgba(109,94,252,.45);" +
+      "backdrop-filter:blur(8px);transition:transform .15s ease,filter .2s,box-shadow .2s}" +
+      "#mlog-fab:hover{filter:brightness(1.1);box-shadow:0 10px 28px rgba(109,94,252,.55)}" +
+      "#mlog-fab:active{transform:scale(.95)}" +
+      "#mlog-fab:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(109,94,252,.5)}" +
+      "#mlog-badge{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:999px;" +
+      "background:#ff4d6d;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}" +
+      "#mlog-pop{position:fixed;inset:0;z-index:99999;display:none;align-items:flex-end;justify-content:center;" +
+      "background:rgba(5,5,16,.62);backdrop-filter:blur(3px)}" +
+      "#mlog-sheet{width:100%;max-width:560px;max-height:78vh;display:flex;flex-direction:column;" +
+      "background:linear-gradient(180deg,#1b1b33,#12122a);color:#eef0f6;border:1px solid rgba(255,255,255,.1);" +
+      "border-bottom:none;border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.5);overflow:hidden;" +
+      "animation:mlog-up .25s ease}" +
+      "@keyframes mlog-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}" +
+      "@media (prefers-reduced-motion:reduce){#mlog-sheet{animation:none}#mlog-fab{transition:none}}" +
+      "#mlog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;" +
+      "padding:14px 18px 10px}" +
+      "#mlog-head b{font-size:15px}" +
+      "#mlog-actions{display:flex;gap:8px}" +
+      ".mlog-chip{all:unset;box-sizing:border-box;width:auto;padding:7px 14px;border-radius:999px;" +
+      "font:700 12.5px inherit;color:#dfe2f5;cursor:pointer;background:rgba(255,255,255,.09);" +
+      "border:1px solid rgba(255,255,255,.14);transition:background .2s,transform .15s}" +
+      ".mlog-chip:hover{background:rgba(255,255,255,.16)}" +
+      ".mlog-chip:active{transform:scale(.95)}" +
+      ".mlog-chip:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(109,94,252,.5)}" +
+      ".mlog-chip.primary{background:linear-gradient(135deg,#6d5efc,#a855f7);color:#fff;border-color:transparent}" +
+      "#miniapp-log-pre{margin:0 14px 16px;padding:12px 14px;overflow:auto;border-radius:16px;" +
+      "background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.07);" +
+      "font:11px/1.75 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;" +
+      "word-break:break-all;text-align:left;color:#c9cdf0;min-height:120px}" +
+      "#mlog-empty{padding:26px 10px;text-align:center;color:#9aa0c7;font-size:13px}";
+    document.head.appendChild(style);
+
     var btn = document.createElement("button");
-    btn.textContent = "📋 لاگ";
-    btn.style.cssText = "position:fixed;left:12px;bottom:118px;z-index:99998;" +
-      "padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);" +
-      "background:rgba(20,20,35,.85);color:#fff;font-size:13px;cursor:pointer;" +
-      "backdrop-filter:blur(6px);box-shadow:0 4px 16px rgba(0,0,0,.4)";
+    btn.id = "mlog-fab";
+    btn.setAttribute("aria-label", "نمایش لاگ‌ها");
+    btn.innerHTML = '📋 لاگ <span id="mlog-badge"></span>';
     var pop = document.createElement("div");
-    pop.style.cssText = "position:fixed;inset:0;z-index:99999;display:none;" +
-      "background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px";
+    pop.id = "mlog-pop";
     pop.innerHTML =
-      '<div style="background:#14142a;color:#eef0f6;border-radius:16px;width:100%;' +
-      'max-width:560px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;' +
-      'padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.12)">' +
-      '<b>📋 لاگ‌ها</b><span>' +
-      '<button id="miniapp-log-copy" style="margin-left:8px;padding:6px 12px;border-radius:8px;' +
-      'border:0;background:#5b4be8;color:#fff;cursor:pointer">کپی</button>' +
-      '<button id="miniapp-log-clear" style="margin-left:8px;padding:6px 12px;border-radius:8px;' +
-      'border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer">پاک کردن</button>' +
-      '<button id="miniapp-log-close" style="padding:6px 12px;border-radius:8px;' +
-      'border:0;background:rgba(255,255,255,.15);color:#fff;cursor:pointer">بستن</button>' +
+      '<div id="mlog-sheet" role="dialog" aria-label="لاگ‌ها">' +
+      '<div id="mlog-head"><b>📋 لاگ‌ها</b><span id="mlog-actions">' +
+      '<button class="mlog-chip primary" id="miniapp-log-copy">کپی</button>' +
+      '<button class="mlog-chip" id="miniapp-log-clear">پاک کردن</button>' +
+      '<button class="mlog-chip" id="miniapp-log-close">بستن</button>' +
       '</span></div>' +
-      '<pre id="miniapp-log-pre" dir="ltr" style="margin:0;padding:12px 16px;overflow:auto;' +
-      'font-size:11px;line-height:1.7;white-space:pre-wrap;word-break:break-all;text-align:left"></pre></div>';
+      '<pre id="miniapp-log-pre" dir="ltr"></pre></div>';
     document.body.appendChild(btn);
     document.body.appendChild(pop);
+
+    function render() {
+      var pre = document.getElementById("miniapp-log-pre");
+      if (LOGS.length) pre.textContent = LOGS.join(String.fromCharCode(10));
+      else pre.innerHTML = '<div id="mlog-empty" dir="rtl">هنوز لاگی ثبت نشده 🍃</div>';
+      pre.scrollTop = pre.scrollHeight;
+    }
     btn.onclick = function () {
       pop.style.display = "flex";
-      var pre = document.getElementById("miniapp-log-pre");
-      pre.textContent = LOGS.join(String.fromCharCode(10)) || "(خالی)";
-      pre.scrollTop = pre.scrollHeight;
+      document.getElementById("mlog-badge").style.display = "none";
+      render();
     };
     pop.onclick = function (e) { if (e.target === pop) pop.style.display = "none"; };
     document.getElementById("miniapp-log-close").onclick = function () { pop.style.display = "none"; };
-    document.getElementById("miniapp-log-clear").onclick = function () {
-      LOGS.length = 0;
-      document.getElementById("miniapp-log-pre").textContent = "(خالی)";
-    };
+    document.getElementById("miniapp-log-clear").onclick = function () { LOGS.length = 0; render(); };
     document.getElementById("miniapp-log-copy").onclick = function () {
       if (navigator.clipboard) navigator.clipboard.writeText(LOGS.join(String.fromCharCode(10)));
       this.textContent = "کپی شد ✓";
