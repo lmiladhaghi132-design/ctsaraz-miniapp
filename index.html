@@ -1515,20 +1515,22 @@
   };
   /* عکس/صدا/فایل با src نسبی: به تونل + کلید بازنویسی شود */
   function fixSrc(el) {
-    var v = el.getAttribute && el.getAttribute("src");
-    if (v && (v.indexOf("/api/") === 0 || v.indexOf("/files/") === 0))
-      el.setAttribute("src", baseFor(v) + v + (v.indexOf("?") >= 0 ? "&" : "?") +
-        "tg=" + encodeURIComponent(INIT) + "&k=" + encodeURIComponent(KEY));
+    ["src", "href"].forEach(function (attr) {
+      var v = el.getAttribute && el.getAttribute(attr);
+      if (v && (v.indexOf("/api/") === 0 || v.indexOf("/files/") === 0))
+        el.setAttribute(attr, baseFor(v) + v + (v.indexOf("?") >= 0 ? "&" : "?") +
+          "tg=" + encodeURIComponent(INIT) + "&k=" + encodeURIComponent(KEY));
+    });
   }
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
       if (m.type === "attributes") fixSrc(m.target);
       m.addedNodes.forEach(function (n) {
-        if (n.nodeType === 1) { fixSrc(n); n.querySelectorAll && n.querySelectorAll("[src]").forEach(fixSrc); }
+        if (n.nodeType === 1) { fixSrc(n); n.querySelectorAll && n.querySelectorAll("[src],[href]").forEach(fixSrc); }
       });
     });
   }).observe(document.documentElement,
-    { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+    { subtree: true, childList: true, attributes: true, attributeFilter: ["src", "href"] });
   document.addEventListener("DOMContentLoaded", function () {
     var note = document.createElement("div");
     note.textContent = "📱 حالت مینی‌اپ: همه‌ی بخش‌ها فعالن؛ دانلود و پخش از سرور Railway انجام می‌شه.";
