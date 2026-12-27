@@ -1475,6 +1475,11 @@
   var API = "https://mobiledl-production.up.railway.app";
   var tg = window.Telegram && window.Telegram.WebApp;
   var INIT = (tg && tg.initData) || "";
+  var KEY = (location.hash.match(/k=([^&]+)/) || [])[1] || "";
+  try {
+    if (KEY) localStorage.setItem("miniapp_key", KEY);
+    else KEY = localStorage.getItem("miniapp_key") || "";
+  } catch (e) {}
   if (tg) { tg.ready(); tg.expand(); }
   var origFetch = window.fetch.bind(window);
   function json(obj) {
@@ -1488,6 +1493,7 @@
     init = init || {};
     var headers = new Headers(init.headers || {});
     if (INIT) headers.set("X-Telegram-Init-Data", INIT);
+    if (KEY) headers.set("X-Miniapp-Key", KEY);
     init.headers = headers;
     return origFetch(API + url, init).catch(function (err) {
       /* تونل خواب بود: دانلود از طریق ربات */
@@ -1506,7 +1512,7 @@
     var v = el.getAttribute && el.getAttribute("src");
     if (v && (v.indexOf("/api/") === 0 || v.indexOf("/files/") === 0))
       el.setAttribute("src", API + v + (v.indexOf("?") >= 0 ? "&" : "?") +
-        "tg=" + encodeURIComponent(INIT));
+        "tg=" + encodeURIComponent(INIT) + "&k=" + encodeURIComponent(KEY));
   }
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
