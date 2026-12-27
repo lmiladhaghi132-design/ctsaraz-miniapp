@@ -1473,6 +1473,12 @@
   var host = location.hostname;
   if (host === "localhost" || host === "127.0.0.1" || host === "") return;
   var API = "https://mobiledl-production.up.railway.app";
+  var STREAM = "https://06e145adc159f1.app.lhr.life";
+  function baseFor(url) {
+    return (url.indexOf("/api/stream") === 0 || url.indexOf("/api/download") === 0 ||
+            url.indexOf("/api/formats") === 0 || url.indexOf("/api/status") === 0 ||
+            url.indexOf("/files/") === 0) ? STREAM : API;
+  }
   var tg = window.Telegram && window.Telegram.WebApp;
   var INIT = (tg && tg.initData) || "";
   var KEY = (location.hash.match(/k=([^&]+)/) || [])[1] || "";
@@ -1495,7 +1501,7 @@
     if (INIT) headers.set("X-Telegram-Init-Data", INIT);
     if (KEY) headers.set("X-Miniapp-Key", KEY);
     init.headers = headers;
-    return origFetch(API + url, init).catch(function (err) {
+    return origFetch(baseFor(url) + url, init).catch(function (err) {
       /* تونل خواب بود: دانلود از طریق ربات */
       if (url === "/api/download" && tg && tg.sendData) {
         var body = {};
@@ -1511,7 +1517,7 @@
   function fixSrc(el) {
     var v = el.getAttribute && el.getAttribute("src");
     if (v && (v.indexOf("/api/") === 0 || v.indexOf("/files/") === 0))
-      el.setAttribute("src", API + v + (v.indexOf("?") >= 0 ? "&" : "?") +
+      el.setAttribute("src", baseFor(v) + v + (v.indexOf("?") >= 0 ? "&" : "?") +
         "tg=" + encodeURIComponent(INIT) + "&k=" + encodeURIComponent(KEY));
   }
   new MutationObserver(function (muts) {
