@@ -1620,12 +1620,12 @@
     var btn = document.createElement("button");
     btn.id = "mlog-fab";
     btn.setAttribute("aria-label", "نمایش لاگ‌ها");
-    btn.innerHTML = '📋 لاگ <span id="mlog-badge"></span>';
+    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg> لاگ <span id="mlog-badge"></span>';
     var pop = document.createElement("div");
     pop.id = "mlog-pop";
     pop.innerHTML =
       '<div id="mlog-sheet" role="dialog" aria-label="لاگ‌ها">' +
-      '<div id="mlog-head"><b>📋 لاگ‌ها</b><span id="mlog-actions">' +
+      '<div id="mlog-head"><b style="display:inline-flex;align-items:center;gap:7px"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg> لاگ‌ها</b><span id="mlog-actions">' +
       '<button class="mlog-chip primary" id="miniapp-log-copy">کپی</button>' +
       '<button class="mlog-chip" id="miniapp-log-clear">پاک کردن</button>' +
       '<button class="mlog-chip" id="miniapp-log-close">بستن</button>' +
