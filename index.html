@@ -1771,6 +1771,7 @@
           <div class="seg" role="group" aria-label="انتخاب کشور" id="chCountries">
             <button type="button" class="rs-chip" data-c="tr"><span class="fl">🇹🇷</span>ترکیه</button>
             <button type="button" class="rs-chip" data-c="us"><span class="fl">🇺🇸</span>آمریکا</button>
+            <button type="button" class="rs-chip" data-c="az"><span class="fl">🇦🇿</span>آذربایجان</button>
           </div>
           <div class="seg" role="group" aria-label="انتخاب بازه‌ی زمانی" id="chPeriods"></div>
         </div>
@@ -5093,6 +5094,7 @@ function chState(list, kind, msg, withRetry) {   // kind: empty | error | offlin
   const C = {
     tr: { periods: ["daily", "weekly"], source: "Spotify" },
     us: { periods: ["daily", "weekly"], source: "Spotify" },
+    az: { periods: ["daily"], source: "Apple Music" },
   };
   const PL = { daily: "روز", weekly: "هفته" };
   const DAYS = [7, 30], DL = { 7: "۷ روز", 30: "۳۰ روز" };
