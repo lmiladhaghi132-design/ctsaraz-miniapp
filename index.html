@@ -343,6 +343,17 @@
   button.rs-chip[aria-pressed="true"], button.rs-chip[aria-pressed="true"]:hover:not(:disabled) {
     color: var(--text); background: var(--card); box-shadow: 0 1px 6px rgba(0,0,0,.22), inset 0 0 0 1px var(--card-border); }
   button.rs-chip:focus-visible { box-shadow: 0 0 0 3px rgba(109,94,252,.45); }
+  .ch-country { position: relative; margin-bottom: 8px; }
+  .ch-country select { width: 100%; min-height: 44px; padding: 8px 14px 8px 38px; appearance: none;
+    -webkit-appearance: none; font: 700 13.5px inherit; color: var(--text); cursor: pointer;
+    background: var(--soft); border: 1px solid var(--card-border); border-radius: 14px;
+    transition: background .2s, box-shadow .2s; }
+  .ch-country select:hover { background: var(--soft2); }
+  .ch-country select:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(109,94,252,.45); }
+  .ch-country select option { background: var(--card); color: var(--text); }
+  .ch-country::after { content: ""; position: absolute; left: 16px; top: 50%; width: 8px; height: 8px;
+    border-left: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+    transform: translateY(-70%) rotate(-45deg); pointer-events: none; }
   .ch-list { list-style: none; margin: 4px 0 6px; padding: 0; min-height: 216px; }
   .ch-list li { min-width: 0; }
   button.rl-row, button.rl-row:hover:not(:disabled), button.rl-row:active:not(:disabled) {
@@ -1768,10 +1779,12 @@
           <button type="button" class="rs-chip" data-m="new" aria-pressed="false">آهنگ‌های جدید</button>
         </div>
         <div class="seg-row">
-          <div class="seg" role="group" aria-label="انتخاب کشور" id="chCountries">
-            <button type="button" class="rs-chip" data-c="tr"><span class="fl">🇹🇷</span>ترکیه</button>
-            <button type="button" class="rs-chip" data-c="us"><span class="fl">🇺🇸</span>آمریکا</button>
-            <button type="button" class="rs-chip" data-c="az"><span class="fl">🇦🇿</span>آذربایجان</button>
+          <div class="ch-country">
+            <select id="chCountries" aria-label="انتخاب کشور">
+              <option value="tr">🇹🇷 ترکیه</option>
+              <option value="us">🇺🇸 آمریکا</option>
+              <option value="az">🇦🇿 آذربایجان</option>
+            </select>
           </div>
           <div class="seg" role="group" aria-label="انتخاب بازه‌ی زمانی" id="chPeriods"></div>
         </div>
@@ -5129,7 +5142,7 @@ function chState(list, kind, msg, withRetry) {   // kind: empty | error | offlin
     list.setAttribute("aria-label", T.list);
     if (dot) dot.setAttribute("aria-label", T.title);
     wrapM.querySelectorAll(".rs-chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === st.mode)));
-    wrapC.querySelectorAll(".rs-chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === st.country)));
+    if (wrapC.value !== st.country) wrapC.value = st.country;
     wrapP.innerHTML = "";
     const opts = st.mode === "new" ? DAYS.map((d) => ({ k: "d", v: String(d), t: DL[d], on: d === st.days }))
       : C[st.country].periods.map((p) => ({ k: "p", v: p, t: PL[p], on: p === st.period }));
@@ -5194,9 +5207,9 @@ function chState(list, kind, msg, withRetry) {   // kind: empty | error | offlin
     const b = e.target.closest(".rs-chip"); if (!b || b.dataset.m === st.mode) return;
     st.mode = b.dataset.m; save(); drawChips(); load();
   });
-  wrapC.addEventListener("click", (e) => {
-    const b = e.target.closest(".rs-chip"); if (!b || b.dataset.c === st.country) return;
-    st.country = b.dataset.c;
+  wrapC.addEventListener("change", () => {
+    if (!C[wrapC.value] || wrapC.value === st.country) return;
+    st.country = wrapC.value;
     if (!C[st.country].periods.includes(st.period)) st.period = C[st.country].periods[0];
     save(); drawChips(); load();
   });
