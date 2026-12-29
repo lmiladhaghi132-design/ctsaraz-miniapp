@@ -3721,6 +3721,10 @@ const Player = {
     $("mpQueue").hidden = !this.showQueue;
     if (v) { this.renderSeek(); this.renderQueue(); }
     this.reveal($("mpMore"), !!v);
+    if (v) {   // صف از آهنگ در حال پخش باز بشه، نه از اول لیست (بعد از انیمیشن باز شدن هم دوباره)
+      const go = () => this.scrollQueueToCurrent();
+      requestAnimationFrame(go); setTimeout(go, 380);
+    }
     $("mpInfoBtn").setAttribute("aria-expanded", v ? "true" : "false");
     $("mpInfoBtn").setAttribute("aria-label", v ? "جمع کردن پخش‌کننده" : "باز کردن پخش‌کننده و لیست صف");
   },
@@ -4070,6 +4074,11 @@ const Player = {
     $("mpCur").textContent = fmtTime(pos);
     $("mpDur").textContent = dur ? fmtTime(dur) : "--:--";
     $("mpMiniFill").style.width = dur ? Math.min(100, pos / dur * 100) + "%" : "0";
+  },
+  scrollQueueToCurrent() {
+    const box = $("mpQueue"), cur = box.querySelector(".mpq.cur");
+    if (!cur || box.hidden || !this.expanded) return;
+    box.scrollTop = Math.max(0, cur.offsetTop - box.offsetTop - (box.clientHeight - cur.offsetHeight) / 2);
   },
   renderQueue() {
     const box = $("mpQueue");
