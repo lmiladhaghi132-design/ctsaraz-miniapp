@@ -3781,14 +3781,14 @@ const Player = {
       this.onError();
     });
   },
-  arm(i) {               // نگهبان: اگه آهنگ تازه ۱۵ ثانیه شروع نشد یک بار دوباره تلاش کن
+  arm(i) {               // نگهبان: استخراج یوتیوب + بیدار شدن سرور ممکنه از ۱۵ ثانیه بیشتر طول بکشه؛ زود قطعش نکن
     clearTimeout(this.watchdog);
     this.watchdog = setTimeout(() => {
       if (this.index !== i || this.blocked || this.err) return;
       const a = this.audio;
       if (Mse.active()) { if (this.want && (a.paused || a.readyState < 3)) this.mseRestart(); return; }
       if (a.paused || a.readyState < 3) { a.load(); this.tryPlay(); }
-    }, 15000);
+    }, 35000);
   },
   warmNext() {           // آهنگ بعدی را کامل توی حافظه دانلود می‌کنه؛ پس موقع رد شدن در پس‌زمینه دیگه به شبکه/سرور وابسته نیست
     if (Mse.active()) {    // حالت پیوسته: دو آهنگ بعدی پشت آهنگ فعلی به همون جریان اضافه می‌شن
@@ -3831,7 +3831,7 @@ const Player = {
     if (this.err && this.fails < CFG.maxFails) this.next();
   },
   status(kind, text) {
-    this.msg = kind === "loading" ? "در حال بارگذاری…" : kind === "wait" ? "در حال پیدا کردن آهنگ بعدی…" : (text || "");
+    this.msg = text || (kind === "loading" ? "در حال بارگذاری…" : kind === "wait" ? "در حال پیدا کردن آهنگ بعدی…" : "");
     this.msg ? $("mpStatus").classList.remove("hide") : $("mpStatus").classList.add("hide");
     $("mpStatus").textContent = this.msg;
     $("mpStatus").classList.toggle("err", kind === "err");
@@ -3844,6 +3844,18 @@ const Player = {
   },
   onError() {
     const t = this.cur();
+    // خطای اولِ هر آهنگ ممکنه از خواب بودن سرور یا کندی استخراج باشه، نه خرابی آهنگ:
+    // یک بار با مکث کوتاه همان آهنگ را دوباره امتحان کن، بعد اگر باز نشد ردش کن.
+    const retryKey = this.index + ":" + ((t && (t.yt_id || t.query || t.title)) || "");
+    if (t && this._retryKey !== retryKey) {
+      this._retryKey = retryKey;
+      this.err = true;
+      this.status("loading", "سرور داره آماده می‌شه؛ دوباره تلاش می‌کنم…");
+      this.renderButtons();
+      const i = this.index;
+      setTimeout(() => { if (this.err && this.index === i && this.cur() === t) this.load(i); }, 2500);
+      return;
+    }
     this.err = true; this.fails++;
     this.renderButtons();
     if (this.fails >= CFG.maxFails) { this.status("err", "چند آهنگ پشت‌سر هم پخش نشد؛ اینترنت یا YouTube رو چک کن، بعد ▶ بزن."); return; }
@@ -4202,7 +4214,7 @@ const Player = {
 (() => {
   const a = Player.audio, P = Player;
   const ps = (v) => { try { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = v; } catch (e) { /* ignore */ } };
-  a.addEventListener("playing", () => { clearTimeout(P.stall); setTimeout(() => { if (!a.paused) { P.resumes = 0; Mse.restarts = 0; } }, 8000); P.fails = 0; P.err = false; P.blocked = false; clearTimeout(P.watchdog); P.status(""); P.renderButtons(); ps("playing"); });
+  a.addEventListener("playing", () => { clearTimeout(P.stall); setTimeout(() => { if (!a.paused) { P.resumes = 0; Mse.restarts = 0; } }, 8000); P.fails = 0; P.err = false; P.blocked = false; P._retryKey = ""; clearTimeout(P.watchdog); P.status(""); P.renderButtons(); ps("playing"); });
   a.addEventListener("waiting", () => {
     if (!P.err && P.index >= 0) P.status("loading");
     clearTimeout(P.stall);
